@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#174b31">
+<title>My Calculator | Premium</title>
+
+<style>
+body.light-mode {
+  background: #f1f5f2;
+  color: #173b29;
+}
+
+body.light-mode .calculator {
+  background: #ffffff;
+  color: #173b29;
+}
+
+body.light-mode #display {
+  background: #e8f1eb;
+  color: #173b29;
+}
+
+body.light-mode .history-panel {
+  background: #edf5ef;
+  color: #173b29;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: radial-gradient(circle at top, #174b31, #07150e 70%);
+}
+
+.calculator {
+  width: 360px;
+  max-width: 100%;
+  padding: 25px;
+  border-radius: 30px;
+  background: linear-gradient(145deg,#183b29,#0b1d13);
+  border: 1px solid #286b45;
+  box-shadow: 0 20px 65px #000a;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #eeeeee;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+.tag {
+  font-size: 10px;
+  color: #aaa;
+  letter-spacing: 1px;
+}
+
+.display-box {
+  background: #06140c;
+  border: 1px solid #286b45;
+  border-radius: 18px;
+  padding: 20px 15px;
+  margin-bottom: 20px;
+  min-height: 105px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+#display {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  text-align: right;
+  font-size: 36px;
+}
+
+#status {
+  color: #54d990;
+  text-align: right;
+  font-size: 12px;
+  margin-bottom: 8px;
+  min-height: 14px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+}
+
+button {
+  height: 62px;
+  border: 1px solid #ffffff12;
+  border-radius: 17px;
+  background: #1c3b2a;
+  color: white;
+  font-size: 21px;
+  cursor: pointer;
+  box-shadow: 0 5px 12px #0004;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.25);
+}
+
+button:active {
+  transform: scale(.94);
+}
+
+.operator {
+  background: #a91d36;
+}
+
+.clear {
+  background: #d51f40;
+}
+
+.equal {
+  background: linear-gradient(135deg,#08a75c,#08733f);
+  grid-column: span 2;
+}
+
+.footer {
+  text-align: center;
+  color: #8eaa99;
+  font-size: 11px;
+  margin-top: 24px;
+  letter-spacing: 1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+<button onclick="toggleTheme()" id="themeButton"
+style="width:100%;padding:12px;margin-bottom:15px;
+border:none;border-radius:10px;background:#d62828;
+color:white;font-weight:bold;cursor:pointer;">
+☀️ Light Mode
+</button>
+
+  <div class="header">
+    <div class="logo">
+  <span style="color:#eeeeee;">MY</span><span style="color:#c90000;">CALC</span>
+</div>
+    <div class="tag">PREMIUM EDITION</div>
+<div style="font-size:12px;color:#b5b5b5;margin-top:5px;letter-spacing:1px;">
+  Founded by <span style="color:#c90000;font-weight:bold;">Joynal Abedin</span> | Founder
+</div>
+  </div>
+
+  <div class="display-box">
+    <div id="status">BANGLADESH EDITION</div>
+    <input id="display" value="0" readonly>
+  </div>
+<div style="display:flex; gap:10px; margin-bottom:15px;">
+  <button onclick="showHistory()" style="flex:1;height:42px;font-size:14px;">
+    📜 History
+  </button>
+  <button onclick="clearHistory()" style="flex:1;height:42px;font-size:14px;background:#a91d36;">
+    Clear History
+  </button>
+</div>
+
+<div id="historyPanel" style="display:none;background:#07140c;border:1px solid #286b45;border-radius:15px;padding:15px;margin-bottom:15px;max-height:200px;overflow-y:auto;">
+  <h3 style="color:#48e68e;margin-bottom:10px;">Calculation History</h3>
+  <div id="historyList"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+
+<button onclick="applyScientific('sin')">sin</button>
+<button onclick="applyScientific('cos')">cos</button>
+<button onclick="applyScientific('tan')">tan</button>
+<button onclick="applyScientific('sqrt')">√</button>
+
+<button onclick="applyScientific('log')">log</button>
+<button onclick="applyScientific('ln')">ln</button>
+<button onclick="applyScientific('square')">x²</button>
+<button onclick="applyScientific('pi')">π</button>
+<button onclick="applyScientific('power')">xʸ</button>
+<button onclick="applyScientific('reciprocal')">1/x</button>
+<button onclick="applyScientific('factorial')">n!</button>
+<button onclick="applyScientific('e')">e</button>
+
+</div>
+<button id="angleButton"
+onclick="toggleAngleMode()"
+style="width:100%;height:45px;
+margin-bottom:12px;background:#08733f;
+font-size:16px;font-weight:bold;">
+DEG
+</button>
+  <div class="buttons">
+    <button class="clear" onclick="clearDisplay()">AC</button>
+    <button onclick="deleteLast()">DEL</button>
+    <button onclick="addValue('%')">%</button>
+    <button class="operator" onclick="addValue('/')">÷</button>
+
+    <button onclick="addValue('7')">7</button>
+    <button onclick="addValue('8')">8</button>
+    <button onclick="addValue('9')">9</button>
+    <button class="operator" onclick="addValue('*')">×</button>
+
+    <button onclick="addValue('4')">4</button>
+    <button onclick="addValue('5')">5</button>
+    <button onclick="addValue('6')">6</button>
+    <button class="operator" onclick="addValue('-')">−</button>
+
+    <button onclick="addValue('1')">1</button>
+    <button onclick="addValue('2')">2</button>
+    <button onclick="addValue('3')">3</button>
+    <button class="operator" onclick="addValue('+')">+</button>
+
+    <button onclick="addValue('0')">0</button>
+    <button onclick="addValue('.')">.</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+
+  <div class="footer">
+    🇧🇩 MADE WITH PRIDE · MY CALCULATOR
+  </div>
+
+</div>
+
+<script>
+let expression = "";
+const display = document.getElementById("display");
+const statusText = document.getElementById("status");
+
+let history = [];
+
+try {
+  history = JSON.parse(
+    localStorage.getItem("myCalcHistory") || "[]"
+  );
+  if (!Array.isArray(history)) history = [];
+} catch {
+  history = [];
+}
+
+function updateDisplay() {
+  display.value = expression || "0";
+}
+
+function addValue(value) {
+  expression += value;
+  statusText.textContent = "CALCULATING...";
+  updateDisplay();
+}
+
+function clearDisplay() {
+  expression = "";
+  statusText.textContent = "CLEARED";
+  updateDisplay();
+}
+
+function deleteLast() {
+  expression = expression.slice(0, -1);
+  updateDisplay();
+}
+
+function calculate() {
+  try {
+    if (!expression) return;
+
+    if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+      throw new Error();
+    }
+
+    const oldExpression = expression;
+
+    const result = Function(
+      '"use strict"; return (' + expression + ')'
+    )();
+
+    if (!Number.isFinite(result)) {
+      throw new Error();
+    }
+
+    expression = String(Number(result.toPrecision(12)));
+
+    history.unshift({
+      calculation: oldExpression,
+      answer: expression
+    });
+
+    history = history.slice(0, 50);
+
+    localStorage.setItem(
+      "myCalcHistory",
+      JSON.stringify(history)
+    );
+
+    statusText.textContent = "SUCCESS";
+    updateDisplay();
+
+  } catch {
+    expression = "";
+    display.value = "Error";
+    statusText.textContent = "INVALID CALCULATION";
+  }
+}
+let angleMode = "DEG";
+
+function toggleAngleMode() {
+  angleMode = angleMode === "DEG" ? "RAD" : "DEG";
+
+  document.getElementById("angleButton").textContent = angleMode;
+
+  statusText.textContent = "ANGLE MODE: " + angleMode;
+}
+let powerMode = false;
+
+function calculatePower() {
+  if (!expression || !Number.isFinite(Number(expression))) {
+    statusText.textContent = "ENTER BASE NUMBER";
+    return;
+  }
+
+  const base = Number(expression);
+  const exponent = prompt("Enter Power:");
+
+  if (exponent === null || exponent.trim() === "") return;
+
+  const power = Number(exponent);
+
+  if (!Number.isFinite(power)) {
+    statusText.textContent = "INVALID POWER";
+    return;
+  }
+
+  const result = Math.pow(base, power);
+
+  if (!Number.isFinite(result)) {
+    statusText.textContent = "INVALID RESULT";
+    return;
+  }
+
+  expression = String(Number(result.toPrecision(12)));
+  updateDisplay();
+  statusText.textContent = "POWER SUCCESS";
+}
+function applyScientific(type) {
+  if (type === "pi") {
+    if (expression && /[0-9)]$/.test(expression)) {
+      expression += "*";
+    }
+    expression += String(Math.PI);
+    updateDisplay();
+    statusText.textContent = "PI INSERTED";
+    return;
+  }
+
+  if (!expression.trim() || !Number.isFinite(Number(expression))) {
+    statusText.textContent = "ENTER A NUMBER FIRST";
+    return;
+  }
+
+  let num = Number(expression);
+  let result;
+
+  switch (type) {
+    case "sin":
+  result = Math.sin(angleMode === "DEG" ? num * Math.PI / 180 : num);
+  break;
+
+case "cos":
+  result = Math.cos(angleMode === "DEG" ? num * Math.PI / 180 : num);
+  break;
+
+case "tan":
+  result = Math.tan(angleMode === "DEG" ? num * Math.PI / 180 : num);
+  break;
+    case "sqrt":
+      result = Math.sqrt(num);
+      break;
+    case "log":
+      result = Math.log10(num);
+      break;
+    case "ln":
+      result = Math.log(num);
+      break;
+    case "square":
+      result = num * num;
+      break;
+case "power":
+  calculatePower();
+  return;
+case "reciprocal":
+  result = 1 / num;
+  break;
+
+case "factorial":
+  if (num < 0 || !Number.isInteger(num) || num > 170) {
+    statusText.textContent = "INVALID FACTORIAL";
+    return;
+  }
+
+  result = 1;
+  for (let i = 1; i <= num; i++) {
+    result *= i;
+  }
+  break;
+
+case "e":
+  result = Math.E;
+  break;
+  }
+
+  if (!Number.isFinite(result)) {
+    statusText.textContent = "INVALID NUMBER";
+    return;
+  }
+
+  expression = String(Number(result.toPrecision(12)));
+  updateDisplay();
+  statusText.textContent = "SCIENTIFIC SUCCESS";
+}
+function toggleTheme() {
+  document.body.classList.toggle("light-mode");
+
+  const button = document.getElementById("themeButton");
+
+  if (document.body.classList.contains("light-mode")) {
+    button.textContent = "🌙 Dark Mode";
+  } else {
+    button.textContent = "☀️ Light Mode";
+  }
+}
+function showHistory() {
+  const panel = document.getElementById("historyPanel");
+  const list = document.getElementById("historyList");
+
+  panel.style.display = "block";
+  list.innerHTML = "";
+
+  if (history.length === 0) {
+    list.textContent = "No history yet";
+    return;
+  }
+
+  history.forEach(item => {
+    const row = document.createElement("div");
+    row.style.padding = "9px 0";
+    row.style.borderBottom = "1px solid #28503a";
+    row.style.color = "white";
+    row.textContent = item.calculation + " = " + item.answer;
+    list.appendChild(row);
+  });
+}
+
+function clearHistory() {
+  history = [];
+  localStorage.removeItem("myCalcHistory");
+  showHistory();
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./service-worker.js")
+      .then(() => {
+        console.log("MYCALC Offline Ready!");
+      })
+      .catch(error => {
+        console.log("Service Worker Error:", error);
+      });
+  });
+}
+</script>
+</body>
+</html>

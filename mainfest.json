@@ -1,0 +1,19 @@
+{
+  "name": "MYCALC Premium",
+  "short_name": "MYCALC",
+  "description": "Premium Scientific Calculator by Joynal Abedin",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07150e",
+  "theme_color": "#174b31",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
